@@ -52,33 +52,21 @@
   const viewerVideo     = document.getElementById('viewer-video');
   const statusText      = document.getElementById('status-text');
   const fullscreenBtn   = document.getElementById('fullscreen-btn');
-  const unmuteBanner    = document.getElementById('unmute-banner');
   const unmuteBtn       = document.getElementById('unmute-btn');
   const muteToggleBtn   = document.getElementById('mute-toggle-btn');
-  const chatControlBtn  = document.getElementById('chat-control-btn');
-  const chatToggleBtn   = document.getElementById('chat-toggle-btn');
+  const callBar         = document.getElementById('call-bar');
+  const endedSaveBtn    = document.getElementById('ended-transcript-btn');
 
-  // Chat Drawer Elements
-  const chatDrawer           = document.getElementById('chat-drawer');
-  const chatCloseBtn         = document.getElementById('chat-close-btn');
-  const chatForm             = document.getElementById('chat-form');
-  const chatInput            = document.getElementById('chat-input');
-  const chatMessagesEl       = document.getElementById('chat-messages');
-  const chatUnreadBadge      = document.getElementById('chat-unread');
-  const downloadTranscriptBtn = document.getElementById('download-transcript-btn');
+  const { toast, setIcon, createChat, watchQuality } = window.InstaUI;
 
   // ── Real-Time Voice (everyone in the room can talk) ──────────────────────
   const voice = window.createVoiceChat({
     socket,
     iceConfig: ICE_CONFIG,
     micButton: document.getElementById('mic-toggle-btn'),
-    onError: (msg) => alert(msg)
+    onError: toast
   });
 
-  // ── Chat State ───────────────────────────────────────────────────────────
-  let chatHistory = [];
-  let unreadCount = 0;
-  let isChatOpen = false;
   const viewerNick = sessionStorage.getItem('instascreen_nick') || `Viewer-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
   sessionStorage.setItem('instascreen_nick', viewerNick);
 
@@ -86,21 +74,27 @@
   const pathParts = window.location.pathname.split('/view/');
   const roomId = pathParts.length > 1 ? pathParts[1].replace(/\//g, '') : null;
 
+  // ── Chat & quality readout ───────────────────────────────────────────────
+  const chat = createChat({ socket, senderName: viewerNick, getRoomId: () => roomId });
+  endedSaveBtn.addEventListener('click', chat.saveTranscript);
+
+  watchQuality(viewerVideo, document.getElementById('quality'));
+
   if (!roomId) {
     showError('Invalid link. No room ID found in the URL.');
   }
 
   // ── Join Room ────────────────────────────────────────────────────
   function joinRoom(id) {
-    statusText.textContent = 'Joining the screen sharing session...';
+    statusText.textContent = 'Joining the session';
 
     socket.emit('join-room', id, (response) => {
       if (response && response.error) {
         showError(response.error);
         return;
       }
-      statusText.textContent = 'Connected to room! Establishing peer stream...';
-      if (chatToggleBtn) chatToggleBtn.classList.remove('hidden');
+      statusText.textContent = 'Joined. Waiting for the picture';
+      callBar.classList.remove('hidden');
 
       // Open voice connections to everyone already in the room
       voice.show();
@@ -133,23 +127,22 @@
         connectingEl.classList.add('hidden');
         endedEl.classList.add('hidden');
         streamContainer.classList.remove('hidden');
-        if (chatToggleBtn) chatToggleBtn.classList.remove('hidden');
 
         // Force play (video starts muted for autoplay compliance)
         viewerVideo.play().then(() => {
           console.log('Video playback started successfully');
           if (hasAudio) {
-            unmuteBanner.classList.remove('hidden');
-            muteToggleBtn.textContent = '🔇';
+            muteToggleBtn.classList.remove('hidden');
+            unmuteBtn.classList.toggle('hidden', !viewerVideo.muted);
           }
         }).catch(err => {
           console.error('Autoplay failed:', err);
-          unmuteBanner.classList.remove('hidden');
-          unmuteBtn.textContent = '▶ Click to Play';
+          unmuteBtn.querySelector('span').textContent = 'Play';
+          unmuteBtn.classList.remove('hidden');
         });
 
         // Update page title
-        document.title = 'ScreenCast — Live Stream';
+        document.title = 'Live: shared screen | InstaScreen';
 
         event.track.onended = () => {
           console.log(`Track ended: ${event.track.kind}`);
@@ -246,146 +239,13 @@
     }
   });
 
-  // ── Real-Time Chat System ─────────────────────────────────────────────────
-  socket.on('chat-message', (data) => {
-    chatHistory.push(data);
-    appendChatMessage(data);
-
-    if (!isChatOpen) {
-      unreadCount++;
-      if (chatUnreadBadge) {
-        chatUnreadBadge.textContent = unreadCount;
-        chatUnreadBadge.classList.remove('hidden');
-      }
-    }
-  });
-
-  function appendChatMessage(data) {
-    const isSelf = data.senderId === socket.id;
-
-    // Remove empty state placeholder if present
-    const emptyEl = chatMessagesEl.querySelector('.chat-empty');
-    if (emptyEl) emptyEl.remove();
-
-    const msgEl = document.createElement('div');
-    msgEl.className = `msg-item ${isSelf ? 'msg-self' : 'msg-other'}`;
-
-    const isHost = data.role === 'presenter';
-    const senderDisplay = isSelf ? `You (${viewerNick})` : (isHost ? 'Host' : (data.senderName || 'Viewer'));
-
-    msgEl.innerHTML = `
-      <div class="msg-meta">
-        <span class="msg-sender ${isHost ? 'host-tag' : ''}">${escapeHTML(senderDisplay)}</span>
-        <span class="msg-time">${data.timestamp}</span>
-      </div>
-      <div class="msg-bubble">${escapeHTML(data.message)}</div>
-    `;
-
-    chatMessagesEl.appendChild(msgEl);
-    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-  }
-
-  // Send message
-  chatForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = chatInput.value.trim();
-    if (!text || !socket.connected) return;
-
-    socket.emit('send-chat', {
-      message: text,
-      senderName: viewerNick
-    });
-
-    chatInput.value = '';
-    chatInput.focus();
-  });
-
-  // Toggle chat
-  function toggleChat() {
-    isChatOpen = !isChatOpen;
-    if (isChatOpen) {
-      chatDrawer.classList.remove('hidden');
-      unreadCount = 0;
-      if (chatUnreadBadge) {
-        chatUnreadBadge.textContent = '0';
-        chatUnreadBadge.classList.add('hidden');
-      }
-      chatInput.focus();
-      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-    } else {
-      chatDrawer.classList.add('hidden');
-    }
-  }
-
-  if (chatControlBtn) chatControlBtn.addEventListener('click', toggleChat);
-  if (chatToggleBtn) chatToggleBtn.addEventListener('click', toggleChat);
-
-  chatCloseBtn.addEventListener('click', () => {
-    isChatOpen = false;
-    chatDrawer.classList.add('hidden');
-  });
-
-  // ── Download Chat Transcript ──────────────────────────────────────────────
-  downloadTranscriptBtn.addEventListener('click', () => {
-    downloadChatTranscript();
-  });
-
-  function downloadChatTranscript() {
-    if (chatHistory.length === 0) {
-      alert('No messages in chat history to export.');
-      return;
-    }
-
-    const currentRoom = roomId || 'session';
-    const timestampStr = new Date().toLocaleString();
-
-    let content = `====================================================\n`;
-    content += `InstaScreen Live Chat Transcript\n`;
-    content += `Room ID: ${currentRoom}\n`;
-    content += `Participant: ${viewerNick} (Viewer)\n`;
-    content += `Exported: ${timestampStr}\n`;
-    content += `Total Messages: ${chatHistory.length}\n`;
-    content += `====================================================\n\n`;
-
-    chatHistory.forEach((msg) => {
-      const sender = msg.role === 'presenter' ? `${msg.senderName} [Host]` : msg.senderName;
-      content += `[${msg.timestamp}] ${sender}: ${msg.message}\n`;
-    });
-
-    content += `\n====================================================\n`;
-    content += `End of Transcript - Generated by InstaScreen\n`;
-
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `instascreen-transcript-${currentRoom}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }
-
-  function escapeHTML(str) {
-    return str.replace(/[&<>'"]/g, 
-      tag => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        "'": '&#39;',
-        '"': '&quot;'
-      }[tag] || tag)
-    );
-  }
-
   // ── Stream Stopped ───────────────────────────────────────────────────────
   socket.on('sharing-stopped', () => {
-    streamContainer.classList.add('hidden');
-    connectingEl.classList.add('hidden');
-    unmuteBanner.classList.add('hidden');
-    endedEl.classList.remove('hidden');
+    showEnded('The presenter stopped sharing', 'This link no longer works. Ask them for a new one if you need to see more.');
+    callBar.classList.add('hidden');
+    if (document.fullscreenElement) document.exitFullscreen();
 
-    document.title = 'ScreenCast — Stream Ended';
+    document.title = 'Sharing ended | InstaScreen';
 
     if (peerConnection) {
       peerConnection.close();
@@ -395,47 +255,48 @@
     voice.closeAll();
   });
 
-  // ── Unmute / Mute Controls ───────────────────────────────────────────────
-  unmuteBtn.addEventListener('click', () => {
-    viewerVideo.muted = false;
-    viewerVideo.play().catch(() => {});
-    unmuteBanner.classList.add('hidden');
-    muteToggleBtn.textContent = '🔊';
-  });
+  // ── Sound Controls ───────────────────────────────────────────────────────
+  function setMuted(muted) {
+    viewerVideo.muted = muted;
+    if (!muted) viewerVideo.play().catch(() => {});
+    unmuteBtn.classList.add('hidden');
+    setIcon(muteToggleBtn, muted ? 'volume-mute-fill' : 'volume-up-fill');
+    const label = muted ? 'Turn on sound' : 'Turn off sound';
+    muteToggleBtn.title = label;
+    muteToggleBtn.setAttribute('aria-label', label);
+  }
 
-  muteToggleBtn.addEventListener('click', () => {
-    viewerVideo.muted = !viewerVideo.muted;
-    muteToggleBtn.textContent = viewerVideo.muted ? '🔇' : '🔊';
-  });
+  unmuteBtn.addEventListener('click', () => setMuted(false));
+  muteToggleBtn.addEventListener('click', () => setMuted(!viewerVideo.muted));
 
   // ── Fullscreen Toggle ────────────────────────────────────────────────────
+  // The whole page goes full screen, so the controls and chat stay reachable
   fullscreenBtn.addEventListener('click', () => {
-    const target = streamContainer;
-    if (!document.fullscreenElement) {
-      if (target.requestFullscreen) {
-        target.requestFullscreen();
-      } else if (target.webkitRequestFullscreen) {
-        target.webkitRequestFullscreen();
-      } else if (target.msRequestFullscreen) {
-        target.msRequestFullscreen();
-      }
-    } else {
+    const page = document.documentElement;
+    if (document.fullscreenElement) {
       document.exitFullscreen();
+    } else if (page.requestFullscreen) {
+      page.requestFullscreen().catch(() => {});
+    } else if (viewerVideo.webkitEnterFullscreen) {
+      viewerVideo.webkitEnterFullscreen(); // iPhone: only videos can go full screen
     }
   });
 
   // ── Helpers ──────────────────────────────────────────────────────────────
-  function showError(message) {
+  // Closes the chat too: on phones it would cover the message
+  function showEnded(title, message) {
     connectingEl.classList.add('hidden');
     streamContainer.classList.add('hidden');
-    unmuteBanner.classList.add('hidden');
+    unmuteBtn.classList.add('hidden');
+    chat.close();
+    endedEl.querySelector('h1').textContent = title;
+    endedEl.querySelector('p').textContent = message;
+    endedSaveBtn.classList.toggle('hidden', !chat.hasMessages());
     endedEl.classList.remove('hidden');
+  }
 
-    const endedHeading = endedEl.querySelector('h2');
-    const endedText = endedEl.querySelector('p');
-
-    if (endedHeading) endedHeading.textContent = 'Unable to Connect';
-    if (endedText) endedText.textContent = message;
+  function showError(message) {
+    showEnded('Unable to connect', message);
   }
 
 })();

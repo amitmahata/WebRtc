@@ -12,7 +12,7 @@ A real-time, peer-to-peer screen sharing web application built with **Node.js**,
 - **🔊 Audio & Video Sharing:** Supports tab audio capture along with screen video.
 - **🎙️ Real-Time Voice:** Open the link and you're in the call. The browser asks for microphone access once, then everyone in the room can talk to each other directly. Mute or unmute with the mic button or the **`M`** key. If you block the mic you can still listen and chat.
 - **💬 Live Chat:** Text chat for the whole room, with a downloadable transcript.
-- **📱 Responsive UI:** Dark-mode glassmorphic UI optimized for desktop and mobile viewing.
+- **📱 Responsive UI:** Built on Bootstrap 5 with a custom theme. One control bar and a chat panel that adapt to phones and desktops.
 - **🛡️ Secure Signaling:** Socket.IO signaling with fallback support and graceful disconnect handling.
 - **☁️ Cloud & Container Ready:** Out-of-the-box support for **Render**, **Docker**, and **Kubernetes**.
 
@@ -53,8 +53,8 @@ sequenceDiagram
   Viewer A ── Viewer B  voice:        every pair connected (two-way, audio only)
 ```
 
-- **Join automatically:** when the host starts sharing, or a viewer opens the link, the page asks for the microphone right away. Allow it and you're live. Block it and you join as a listener; the button shows **🚫 Mic Blocked** and you can click it to try again after allowing the mic in the browser's site settings.
-- **Mute / unmute:** click the mic button (bottom-left) or press **`M`**. Typing "m" in chat doesn't count. Muting switches the mic off without releasing it, so unmuting is instant and never asks for permission again.
+- **Join automatically:** when the host starts sharing, or a viewer opens the link, the page asks for the microphone right away. Allow it and you're live. Block it and you join as a listener; the button shows **Mic blocked** and you can click it to try again after allowing the mic in the browser's site settings.
+- **Mute / unmute:** click the mic button in the bottom bar or press **`M`**. Typing "m" in chat doesn't count. Muting switches the mic off without releasing it, so unmuting is instant and never asks for permission again.
 - **Separate from the screen share:** voice uses its own audio-only connections (`public/js/voice.js`), one between every pair of participants (a mesh). The screen stream doesn't change.
 - **Group size:** each person sends their audio to everyone else, so it works best for up to about 8 people.
 - **Mobile:** iOS Safari may need one tap on the page before other people's audio starts playing. Any tap is enough.
@@ -141,12 +141,16 @@ Access the app at `http://localhost:3000`.
 ```
 ├── public/
 │   ├── css/
-│   │   └── style.css         # Modern dark-theme styling
+│   │   └── style.css         # Theme on top of Bootstrap 5
 │   ├── js/
 │   │   ├── presenter.js      # Screen capture & presenter WebRTC logic
+│   │   ├── ui.js             # Toasts, icons, chat panel, live quality readout (shared)
 │   │   ├── voice.js          # Group voice mesh (mic toggle, shared by both pages)
 │   │   └── viewer.js         # Viewer stream receiver & controls
-│   ├── index.html            # Presenter dashboard
+│   ├── img/                  # Icons, product screenshots, social preview
+│   ├── robots.txt            # Crawler rules, points to the sitemap
+│   ├── sitemap.xml           # Public pages for search engines
+│   ├── index.html            # Landing page & presenter dashboard
 │   └── view.html             # Viewer page
 ├── Dockerfile                # Multi-stage production container
 ├── k8s-deployment.yaml       # Kubernetes Deployment & Service manifests
@@ -170,6 +174,12 @@ Access the app at `http://localhost:3000`.
 
 > [!NOTE]
 > TURN credentials are sent to every browser that opens the app (via `/api/ice-servers`), because the browser needs them to connect. Use credentials from a provider that rate-limits or expires them (e.g. Cloudflare Calls TURN, Twilio, Metered, or your own [coturn](https://github.com/coturn/coturn)). Without these variables, the app uses public STUN servers only.
+
+---
+
+## 🔎 SEO
+
+The production address `https://instascreen.amitmahata.com` is written into `public/index.html`, `public/view.html`, `public/robots.txt` and `public/sitemap.xml`. Change it there if the site moves. Session pages (`/view/:roomId`) are marked `noindex` on purpose.
 
 ---
 

@@ -2,117 +2,87 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="View a shared screen in real-time via ScreenCast.">
-  <title>InstaScreen — Viewing Live Screen</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Shared screen | InstaScreen</title>
+  <meta name="description" content="Someone is sharing their screen with you. Open the link to watch, talk and chat.">
+  <!-- Session links are private and short-lived: keep them out of search -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#14191c">
+  <meta property="og:site_name" content="InstaScreen">
+  <meta property="og:title" content="Someone is sharing their screen with you">
+  <meta property="og:description" content="Open the link to watch, talk and chat. No account needed.">
+  <meta property="og:image" content="https://instascreen.amitmahata.com/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css?v=2">
 </head>
-<body>
+<body class="viewer" data-bs-theme="dark">
 
-  <!-- Animated Background -->
-  <div class="bg-animation">
-    <div class="bg-orb"></div>
-    <div class="bg-orb"></div>
-    <div class="bg-orb"></div>
-  </div>
+  <main class="viewer-stage">
 
-  <div class="viewer-container">
-
-    <!-- ═══ Connecting State ═══ -->
     <div id="connecting" class="viewer-state">
-      <div class="spinner"></div>
-      <h2>Connecting...</h2>
-      <p id="status-text">Joining the screen sharing session</p>
-      <p class="connecting-hint">🎙️ Allow microphone access to talk with everyone</p>
+      <div class="spinner-border" aria-hidden="true"></div>
+      <h1>Connecting</h1>
+      <p id="status-text" role="status">Joining the session</p>
+      <p class="text-secondary">Your browser will ask for the microphone. Allow it to talk, or block it and just watch.</p>
     </div>
 
-    <!-- ═══ Stream Ended State ═══ -->
-    <div id="ended" class="viewer-state hidden">
-      <div class="ended-icon">📺</div>
-      <h2>Stream Ended</h2>
-      <p>The presenter has stopped sharing their screen.</p>
-      <br>
-      <a href="/" class="btn btn-ghost btn-sm">Share Your Own Screen →</a>
-    </div>
-
-    <!-- ═══ Stream View ═══ -->
-    <div id="stream-container" class="stream-container hidden">
-      <video id="viewer-video" class="viewer-video" autoplay playsinline muted></video>
-
-      <!-- Unmute banner (shown when stream starts muted) -->
-      <div id="unmute-banner" class="unmute-banner hidden">
-        <button id="unmute-btn" class="btn btn-primary btn-sm">
-          🔊 Click to Enable Sound
-        </button>
-      </div>
-
-      <!-- Controls overlay (appears on hover) -->
-      <div class="viewer-controls">
-        <div class="viewer-live-badge">
-          <div class="live-dot"></div>
-          LIVE
-        </div>
-        <div class="viewer-controls-right">
-          <button id="chat-control-btn" class="btn btn-ghost btn-icon" title="Toggle Live Chat">
-            💬
-          </button>
-          <button id="mute-toggle-btn" class="btn btn-ghost btn-icon" title="Toggle audio">
-            🔇
-          </button>
-          <button id="fullscreen-btn" class="btn btn-ghost btn-icon" title="Toggle fullscreen">
-            ⛶
-          </button>
-        </div>
+    <div id="ended" class="viewer-state hidden" role="status">
+      <h1>The presenter stopped sharing</h1>
+      <p>This link no longer works. Ask them for a new one if you need to see more.</p>
+      <div class="viewer-state-actions">
+        <a href="/" class="btn btn-primary">Share your own screen</a>
+        <button id="ended-transcript-btn" type="button" class="btn btn-outline-light hidden">Save chat transcript</button>
       </div>
     </div>
 
+    <div id="stream-container" class="stream hidden">
+      <video id="viewer-video" autoplay playsinline muted></video>
+      <button id="unmute-btn" type="button" class="btn btn-light unmute-btn hidden"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#volume-up-fill"></use></svg><span>Turn on sound</span></button>
+    </div>
+
+  </main>
+
+  <div id="call-bar" class="call-bar hidden" role="toolbar" aria-label="Session controls">
+    <span id="quality" class="quality" title="Measured from the video you are receiving now."></span>
+    <button id="mic-toggle-btn" type="button" class="btn call-btn mic-btn hidden" title="Turn microphone on">
+      <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#mic-fill"></use></svg><span class="mic-label">Join voice</span>
+    </button>
+    <button id="chat-toggle-btn" type="button" class="btn call-btn" aria-controls="chat-drawer">
+      <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#chat-left-text"></use></svg><span>Chat</span>
+      <span id="chat-unread" class="badge unread hidden">0</span>
+    </button>
+    <button id="mute-toggle-btn" type="button" class="btn call-btn call-btn-square hidden" aria-label="Turn on sound" title="Turn on sound">
+      <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#volume-mute-fill"></use></svg>
+    </button>
+    <button id="fullscreen-btn" type="button" class="btn call-btn call-btn-square" aria-label="Full screen" title="Full screen">
+      <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#fullscreen"></use></svg>
+    </button>
   </div>
 
-  <!-- Floating Mic Toggle Button (real-time voice) -->
-  <button id="mic-toggle-btn" class="mic-toggle-btn hidden" title="Turn microphone on">
-    <span class="mic-icon">🎙️</span>
-    <span class="mic-label">Join Voice</span>
-    <kbd class="mic-kbd">M</kbd>
-  </button>
-
-  <!-- Floating Chat Toggle Button (for mobile / outside video overlay) -->
-  <button id="chat-toggle-btn" class="chat-toggle-btn hidden" title="Open Live Chat">
-    <span>💬 Chat</span>
-    <span id="chat-unread" class="chat-unread-badge hidden">0</span>
-  </button>
-
-  <!-- Chat Drawer Modal -->
-  <div id="chat-drawer" class="chat-drawer hidden">
-    <div class="chat-header">
-      <div class="chat-header-title">
-        <span>💬</span>
-        <span>Live Session Chat</span>
-      </div>
-      <div class="chat-header-actions">
-        <button id="download-transcript-btn" class="chat-action-btn" title="Download Chat Transcript">
-          <span>📥</span> Transcript
-        </button>
-        <button id="chat-close-btn" class="chat-close-btn" title="Close Chat">✕</button>
-      </div>
+  <aside id="chat-drawer" class="offcanvas offcanvas-end chat" tabindex="-1" aria-labelledby="chat-title" data-bs-backdrop="false" data-bs-scroll="true">
+    <div class="offcanvas-header">
+      <h2 id="chat-title" class="offcanvas-title">Chat</h2>
+      <button id="download-transcript-btn" type="button" class="btn btn-sm btn-outline-secondary">Save transcript</button>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close chat"></button>
     </div>
-
-    <div id="chat-messages" class="chat-messages">
-      <div class="chat-empty">
-        <div class="chat-empty-icon">💬</div>
-        <div>No messages yet</div>
-        <div style="font-size:0.75rem; color:var(--text-muted);">Ask a question or say hi!</div>
-      </div>
+    <div id="chat-messages" class="offcanvas-body chat-messages" role="log">
+      <p class="chat-empty">No messages yet. Ask a question or drop a link.</p>
     </div>
-
-    <form id="chat-form" class="chat-input-form">
-      <input type="text" id="chat-input" class="chat-input" placeholder="Type a message..." maxlength="500" autocomplete="off">
-      <button type="submit" class="chat-send-btn" title="Send message">➤</button>
+    <form id="chat-form" class="chat-form">
+      <input type="text" id="chat-input" class="form-control" placeholder="Write a message" aria-label="Message" maxlength="500" autocomplete="off">
+      <button type="submit" class="btn btn-primary" aria-label="Send"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#send-fill"></use></svg></button>
     </form>
-  </div>
+  </aside>
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/voice.js"></script>
-  <script src="/js/viewer.js"></script>
+  <div id="toast" class="toast app-toast" role="status" aria-live="polite" aria-atomic="true"><div class="toast-body"></div></div>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/js/ui.js?v=2" defer></script>
+  <script src="/js/voice.js?v=2" defer></script>
+  <script src="/js/viewer.js?v=2" defer></script>
 </body>
 </html>

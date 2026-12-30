@@ -50,45 +50,34 @@
   const copyBtn       = document.getElementById('copy-btn');
   const viewerCountEl = document.getElementById('viewer-count');
 
-  // Chat DOM Elements
-  const chatToggleBtn        = document.getElementById('chat-toggle-btn');
-  const chatDrawer           = document.getElementById('chat-drawer');
-  const chatCloseBtn         = document.getElementById('chat-close-btn');
-  const chatForm             = document.getElementById('chat-form');
-  const chatInput            = document.getElementById('chat-input');
-  const chatMessagesEl       = document.getElementById('chat-messages');
-  const chatUnreadBadge      = document.getElementById('chat-unread');
-  const downloadTranscriptBtn = document.getElementById('download-transcript-btn');
+  const callBar       = document.getElementById('call-bar');
+  const voiceStatusEl = document.getElementById('voice-status');
+
+  const { toast, createChat, watchQuality } = window.InstaUI;
 
   // ── Real-Time Voice (everyone in the room can talk) ──────────────────────
   const voice = window.createVoiceChat({
     socket,
     iceConfig: ICE_CONFIG,
     micButton: document.getElementById('mic-toggle-btn'),
-    onError: (msg) => showToast(msg, '🎙️'),
+    onError: toast,
     onStateChange: renderVoiceStatus
   });
 
-  // Studio header pill mirroring the mic state
+  // Mirrors the mic state next to the share link
   function renderVoiceStatus(state) {
-    const pill = document.getElementById('voice-status');
-    if (!pill) return;
-    const text = {
-      off:     'Voice off',
-      on:      "You're live on voice",
-      muted:   'Muted — press M',
-      blocked: 'Mic blocked'
-    }[state];
-    pill.dataset.state = state;
-    pill.querySelector('.stat-icon').textContent = state === 'muted' ? '🔇' : state === 'blocked' ? '🚫' : '🎙️';
-    pill.querySelector('.stat-text').textContent = text;
+    voiceStatusEl.textContent = { off: 'Off', on: 'On', muted: 'Muted', blocked: 'Blocked' }[state];
   }
 
-  // ── Chat State ───────────────────────────────────────────────────────────
+  // ── Chat & quality readout ───────────────────────────────────────────────
   let currentRoomId = null;
-  let chatHistory = [];
-  let unreadCount = 0;
-  let isChatOpen = false;
+  const chat = createChat({
+    socket,
+    senderName: 'Presenter',
+    getRoomId: () => currentRoomId
+  });
+
+  watchQuality(previewVideo, document.getElementById('quality'));
 
   // Helper to ensure socket is connected
   function ensureConnected() {
@@ -191,7 +180,7 @@
 
       // Ensure socket is connected before emitting room creation
       if (!socket.connected) {
-        showToast('Connecting to server...', '⏳');
+        toast('Connecting to the server…');
         await ensureConnected();
       }
 
@@ -206,12 +195,15 @@
 
         // Switch UI to active-share state
         preShareEl.classList.add('hidden');
-        activeShareEl.classList.add('visible');
-        chatToggleBtn.classList.remove('hidden');
+        activeShareEl.classList.remove('hidden');
+        callBar.classList.remove('hidden');
+        document.body.classList.add('is-live');
+        window.scrollTo(0, 0);
+        chat.reset();
         voice.show();
         voice.autoJoin();
 
-        showToast('Screen sharing live! Link generated.', '🚀');
+        toast('You\'re sharing. Send the link to your viewers.');
       });
 
       // If user clicks the browser-native "Stop sharing" button
@@ -225,7 +217,7 @@
     } catch (err) {
       if (err.name !== 'NotAllowedError' && err.name !== 'AbortError') {
         console.error('Screen share error:', err);
-        showToast(err.message || 'Failed to start screen sharing. Please try again.', '❌');
+        toast(err.message || 'Could not start sharing. Please try again.');
       }
     }
   });
@@ -352,132 +344,6 @@
     }
   });
 
-  // ── Real-Time Chat System ─────────────────────────────────────────────────
-  socket.on('chat-message', (data) => {
-    chatHistory.push(data);
-    appendChatMessage(data);
-
-    if (!isChatOpen) {
-      unreadCount++;
-      chatUnreadBadge.textContent = unreadCount;
-      chatUnreadBadge.classList.remove('hidden');
-    }
-  });
-
-  function appendChatMessage(data) {
-    const isSelf = data.senderId === socket.id;
-
-    // Remove empty state placeholder if present
-    const emptyEl = chatMessagesEl.querySelector('.chat-empty');
-    if (emptyEl) emptyEl.remove();
-
-    const msgEl = document.createElement('div');
-    msgEl.className = `msg-item ${isSelf ? 'msg-self' : 'msg-other'}`;
-
-    const isHost = data.role === 'presenter';
-    const senderDisplay = isSelf ? 'You (Host)' : (isHost ? 'Host' : (data.senderName || 'Viewer'));
-
-    msgEl.innerHTML = `
-      <div class="msg-meta">
-        <span class="msg-sender ${isHost ? 'host-tag' : ''}">${escapeHTML(senderDisplay)}</span>
-        <span class="msg-time">${data.timestamp}</span>
-      </div>
-      <div class="msg-bubble">${escapeHTML(data.message)}</div>
-    `;
-
-    chatMessagesEl.appendChild(msgEl);
-    chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-  }
-
-  // Send message
-  chatForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = chatInput.value.trim();
-    if (!text || !socket.connected) return;
-
-    socket.emit('send-chat', {
-      message: text,
-      senderName: 'Host (Presenter)'
-    });
-
-    chatInput.value = '';
-    chatInput.focus();
-  });
-
-  // Toggle chat drawer
-  chatToggleBtn.addEventListener('click', () => {
-    isChatOpen = !isChatOpen;
-    if (isChatOpen) {
-      chatDrawer.classList.remove('hidden');
-      unreadCount = 0;
-      chatUnreadBadge.textContent = '0';
-      chatUnreadBadge.classList.add('hidden');
-      chatInput.focus();
-      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-    } else {
-      chatDrawer.classList.add('hidden');
-    }
-  });
-
-  chatCloseBtn.addEventListener('click', () => {
-    isChatOpen = false;
-    chatDrawer.classList.add('hidden');
-  });
-
-  // ── Download Chat Transcript ──────────────────────────────────────────────
-  downloadTranscriptBtn.addEventListener('click', () => {
-    downloadChatTranscript();
-  });
-
-  function downloadChatTranscript() {
-    if (chatHistory.length === 0) {
-      showToast('No messages in chat history to export.', 'ℹ️');
-      return;
-    }
-
-    const roomId = currentRoomId || 'session';
-    const timestampStr = new Date().toLocaleString();
-
-    let content = `====================================================\n`;
-    content += `InstaScreen Live Chat Transcript\n`;
-    content += `Room ID: ${roomId}\n`;
-    content += `Exported: ${timestampStr}\n`;
-    content += `Total Messages: ${chatHistory.length}\n`;
-    content += `====================================================\n\n`;
-
-    chatHistory.forEach((msg) => {
-      const sender = msg.role === 'presenter' ? `${msg.senderName} [Host]` : msg.senderName;
-      content += `[${msg.timestamp}] ${sender}: ${msg.message}\n`;
-    });
-
-    content += `\n====================================================\n`;
-    content += `End of Transcript - Generated by InstaScreen\n`;
-
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `instascreen-transcript-${roomId}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-
-    showToast('Chat transcript downloaded!', '📥');
-  }
-
-  function escapeHTML(str) {
-    return str.replace(/[&<>'"]/g, 
-      tag => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        "'": '&#39;',
-        '"': '&quot;'
-      }[tag] || tag)
-    );
-  }
-
   // ── Stop Sharing ─────────────────────────────────────────────────────────
   function stopSharing() {
     // Notify server
@@ -496,14 +362,14 @@
 
     // Reset UI
     previewVideo.srcObject = null;
-    activeShareEl.classList.remove('visible');
+    activeShareEl.classList.add('hidden');
     preShareEl.classList.remove('hidden');
-    chatToggleBtn.classList.add('hidden');
-    chatDrawer.classList.add('hidden');
-    isChatOpen = false;
+    callBar.classList.add('hidden');
+    document.body.classList.remove('is-live');
+    chat.close();
     updateViewerCount(0);
 
-    showToast('Screen sharing stopped.', '⏹');
+    toast('You stopped sharing. The link no longer works.');
   }
 
   stopBtn.addEventListener('click', stopSharing);
@@ -512,30 +378,18 @@
   copyBtn.addEventListener('click', () => {
     const link = shareLinkEl.value;
     navigator.clipboard.writeText(link).then(() => {
-      showToast('Link copied to clipboard!', '✅');
+      toast('Link copied');
     }).catch(() => {
       // Fallback: select the input
       shareLinkEl.select();
       document.execCommand('copy');
-      showToast('Link copied!', '✅');
+      toast('Link copied');
     });
   });
 
   // ── Helpers ──────────────────────────────────────────────────────────────
   function updateViewerCount(count) {
     viewerCountEl.textContent = count;
-  }
-
-  function showToast(message, icon = '✅') {
-    const toast = document.getElementById('toast');
-    const toastIcon = toast.querySelector('.toast-icon');
-    const toastMsg = document.getElementById('toast-message');
-
-    toastIcon.textContent = icon;
-    toastMsg.textContent = message;
-    toast.classList.add('show');
-
-    setTimeout(() => toast.classList.remove('show'), 3000);
   }
 
 })();

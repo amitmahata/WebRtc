@@ -2,351 +2,227 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="InstaScreen — Zero-meeting instant screen sharing. Share your screen or tabs in 1 click with a shareable link and talk live with built-in group voice. No signups, no downloads.">
-  <title>InstaScreen — Instant Screen Sharing Without Meetings</title>
-  <link rel="stylesheet" href="/css/style.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>InstaScreen: free screen sharing with a link, no sign-up</title>
+  <meta name="description" content="Share your screen from your browser and send one link. Viewers watch, talk and chat on a computer or phone. Free, with no account and nothing to install.">
+  <link rel="canonical" href="https://instascreen.amitmahata.com/">
+  <meta name="theme-color" content="#ffffff">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="InstaScreen">
+  <meta property="og:url" content="https://instascreen.amitmahata.com/">
+  <meta property="og:title" content="Share your screen with a link">
+  <meta property="og:description" content="Free screen sharing in the browser, with voice and chat. No account, nothing to install.">
+  <meta property="og:image" content="https://instascreen.amitmahata.com/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="InstaScreen: share your screen with a link">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="preload" href="/vendor/font/files/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/style.css?v=2">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "InstaScreen",
+    "url": "https://instascreen.amitmahata.com/",
+    "description": "Screen sharing in the browser with a link, group voice and chat.",
+    "image": "https://instascreen.amitmahata.com/img/og.png",
+    "applicationCategory": "CommunicationApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript and WebRTC",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "author": { "@type": "Person", "name": "Amit Mahata", "url": "https://www.amitmahata.com/" }
+  }
+  </script>
 </head>
 <body>
 
-  <!-- Animated High-Tech Glow Background -->
-  <div class="bg-animation">
-    <div class="bg-orb"></div>
-    <div class="bg-orb"></div>
-    <div class="bg-orb"></div>
-    <div class="bg-grid-overlay"></div>
-  </div>
-
-  <div class="app-container">
-
-    <!-- Global Header -->
-    <header class="app-header">
-      <a href="/" class="logo">
-        <div class="logo-icon">⚡</div>
-        <div class="logo-text"><span>Insta</span>Screen</div>
+  <header class="site-header">
+    <nav class="container navbar" aria-label="Main">
+      <a href="/" class="navbar-brand">
+        <img src="/img/favicon.svg" alt="" width="28" height="28">InstaScreen
       </a>
-      <div class="header-right">
-        <div class="header-badge">
-          <span class="live-pulse-dot"></span> No Meeting Needed
+      <div class="site-nav">
+        <a href="#how-it-works">How it works</a>
+        <a href="#questions">Questions</a>
+      </div>
+      <span id="live-label" class="live-label"><span class="live-dot"></span>You're sharing</span>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ═══ Landing page ═══ -->
+    <div id="pre-share">
+
+      <section class="container hero">
+        <div class="row align-items-end gy-4">
+          <div class="col-lg-7">
+            <h1>Share your screen with a link</h1>
+          </div>
+          <div class="col-lg-5">
+            <p class="lead">Pick a tab, a window or your whole screen. Send the link. Whoever opens it can watch, talk and chat, without an account or a download.</p>
+            <button id="start-btn" type="button" class="btn btn-primary btn-lg">Share my screen</button>
+            <p class="hero-note">Free. Share from a computer, watch from anything.</p>
+          </div>
         </div>
-        <a href="#how-it-works" class="header-link">How it works</a>
-        <a href="#features" class="header-link">Features</a>
-      </div>
-    </header>
 
-    <!-- Main Content -->
-    <main class="main-content">
+        <figure class="product-shot">
+          <picture>
+            <source media="(max-width: 575.98px)" srcset="/img/viewer-phone.webp" width="780" height="1100">
+            <img src="/img/viewer-desktop.webp" width="1440" height="810" fetchpriority="high"
+                 alt="The InstaScreen viewer page: a shared browser tab on the left, the live chat on the right, and mic, chat and sound buttons below.">
+          </picture>
+          <figcaption>What your viewers see after they open the link.</figcaption>
+        </figure>
+      </section>
 
-      <!-- ═══════════════════════ PRE-SHARE STATE (LANDING PAGE) ═══════════════════════ -->
-      <div id="pre-share" class="pre-share-wrapper">
-        
-        <!-- Hero Section: Split Grid -->
-        <section class="hero-split-grid">
-          
-          <!-- Left Column: Copy & Action -->
-          <div class="hero-copy-col">
-            <div class="hero-pill-badge">
-              <span class="badge-sparkle">✨</span>
-              <span>Pure WebRTC • Live Voice • Free Forever</span>
+      <section id="how-it-works" class="container section">
+        <h2>How it works</h2>
+        <ol class="row steps">
+          <li class="col-md-4">
+            <h3>Choose what to share</h3>
+            <p>Your browser asks which tab, window or screen to show. Pick a tab if you want its sound to come through too.</p>
+          </li>
+          <li class="col-md-4">
+            <h3>Send the link</h3>
+            <p>You get a link for this session. Paste it wherever you already talk: Slack, WhatsApp, email.</p>
+          </li>
+          <li class="col-md-4">
+            <h3>Talk it through</h3>
+            <p>Everyone who joins can speak and type. Press <kbd>M</kbd> to mute. When you stop sharing, the link stops working.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="section section-tint">
+        <div class="container">
+          <div class="row gy-4">
+            <div class="col-lg-4">
+              <h2>For the <span class="text-nowrap">five-minute</span> stuff</h2>
+              <p>A bug you can't describe. A design that needs a second look. Helping your dad find a setting. None of these need a calendar invite.</p>
             </div>
-
-            <h1 class="hero-main-title">
-              Skip The Meeting. <br>
-              <span class="text-gradient">Just Share Your Screen.</span>
-            </h1>
-
-            <p class="hero-description">
-              Stream your browser tab, code editor, design file, or desktop directly to anyone via an instant link —
-              and talk it through with built-in group voice.
-              <strong>No Zoom calls. No calendar invites. No software to install.</strong>
-            </p>
-
-            <!-- Feature Pills -->
-            <div class="hero-feature-tags">
-              <div class="feature-tag">
-                <span class="tag-icon">⚡</span> Sub-50ms Latency
+            <dl class="col-lg-7 offset-lg-1 facts">
+              <div>
+                <dt>Voice for the whole group</dt>
+                <dd>Mics connect when people join, with echo cancellation and noise suppression on. It works best with up to about eight people.</dd>
               </div>
-              <div class="feature-tag">
-                <span class="tag-icon">🔒</span> End-to-End Encrypted
+              <div>
+                <dt>Chat you can keep</dt>
+                <dd>Drop links and notes while you talk, then download the transcript as a text file.</dd>
               </div>
-              <div class="feature-tag feature-tag-voice">
-                <span class="tag-icon">🎙️</span> Live Group Voice
+              <div>
+                <dt>Straight from your browser to theirs</dt>
+                <dd>Screen and voice are encrypted and sent peer to peer. InstaScreen doesn't record them.</dd>
               </div>
-              <div class="feature-tag">
-                <span class="tag-icon">🔊</span> Tab Audio Capture
-              </div>
-              <div class="feature-tag">
-                <span class="tag-icon">💬</span> Real-Time Live Chat
-              </div>
-            </div>
-
-            <!-- Primary CTA -->
-            <div class="hero-cta-group">
-              <button id="start-btn" class="btn btn-primary btn-hero">
-                <span class="btn-icon-el">📺</span>
-                <span class="btn-text">Start Instant Share</span>
-                <span class="btn-arrow">→</span>
-              </button>
-              <div class="hero-trust-notes">
-                <span>✓ 100% Free</span>
-                <span>•</span>
-                <span>✓ No Sign-up</span>
-                <span>•</span>
-                <span>✓ 1-Click Link</span>
-              </div>
-            </div>
+            </dl>
           </div>
+        </div>
+      </section>
 
-          <!-- Right Column: Dynamic Visual Showcase -->
-          <div class="hero-visual-col">
-            <div class="visual-card-frame">
-              <img src="/img/hero-illustration.jpg" alt="InstaScreen Real-Time Digital Screen Sharing" class="hero-visual-img" loading="eager">
-              <div class="visual-card-overlay"></div>
-
-              <!-- Floating Live Data Chips -->
-              <div class="floating-chip chip-top-left">
-                <div class="chip-dot-green"></div>
-                <div class="chip-content">
-                  <span class="chip-title">Ultra HD Stream</span>
-                  <span class="chip-sub">60 FPS • 1080p WebRTC</span>
-                </div>
-              </div>
-
-              <div class="floating-chip chip-top-right">
-                <div class="voice-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-                <div class="chip-content">
-                  <span class="chip-title">Voice Live</span>
-                  <span class="chip-sub">Everyone can talk</span>
-                </div>
-              </div>
-
-              <div class="floating-chip chip-bottom-left">
-                <span class="chip-icon">🔒</span>
-                <div class="chip-content">
-                  <span class="chip-title">Peer-to-Peer</span>
-                  <span class="chip-sub">Direct Encrypted Stream</span>
-                </div>
-              </div>
-
-              <div class="floating-chip chip-bottom-right">
-                <span class="chip-icon">💬</span>
-                <div class="chip-content">
-                  <span class="chip-title">Live Chat & Transcript</span>
-                  <span class="chip-sub">Instant 1-Click Export</span>
-                </div>
-              </div>
-            </div>
+      <section id="questions" class="container section">
+        <div class="row gy-4">
+          <div class="col-lg-4">
+            <h2>Questions</h2>
           </div>
+          <div class="col-lg-7 offset-lg-1 questions">
+            <h3>Can I share my screen from a phone?</h3>
+            <p>Usually not. Mobile browsers don't let websites capture the screen, so InstaScreen offers to share your camera instead. Watching, talking and chatting all work on a phone.</p>
 
-        </section>
+            <h3>Which browsers work?</h3>
+            <p>Current versions of Chrome, Edge, Firefox and Safari. Sharing the sound of a tab works in Chrome and Edge.</p>
 
-        <!-- 3-Step Process Section -->
-        <section id="how-it-works" class="steps-section">
-          <div class="section-header">
-            <div class="section-subtitle">Effortless Workflow</div>
-            <h2 class="section-title">How InstaScreen Works</h2>
+            <h3>Who can see my screen?</h3>
+            <p>Anyone who has the link, for as long as you're sharing. Each session gets a new link, so treat it like a key and send it only to people you want there.</p>
+
+            <h3>Is the chat stored?</h3>
+            <p>No. Messages pass through the server to reach the others, but they aren't saved. Download the transcript before you leave if you want a copy.</p>
+
+            <h3>Someone can't connect. What now?</h3>
+            <p>Ask them to refresh first. Some office and mobile networks block direct connections between browsers, so switching to another network often fixes it.</p>
           </div>
+        </div>
+      </section>
+    </div>
 
-          <div class="steps-grid">
-            <div class="step-card">
-              <div class="step-num">01</div>
-              <div class="step-icon-box">🖥️</div>
-              <h3 class="step-title">Click & Select Screen</h3>
-              <p class="step-desc">Click "Start Instant Share" and choose any window, monitor, or specific Chrome tab with audio.</p>
-            </div>
-
-            <div class="step-card">
-              <div class="step-num">02</div>
-              <div class="step-icon-box">🔗</div>
-              <h3 class="step-title">Copy Shareable Link</h3>
-              <p class="step-desc">InstaScreen generates a unique, secure viewer link instantly. Paste it in Slack, WhatsApp, or Discord.</p>
-            </div>
-
-            <div class="step-card">
-              <div class="step-num">03</div>
-              <div class="step-icon-box">⚡</div>
-              <h3 class="step-title">Watch, Talk & Chat Live</h3>
-              <p class="step-desc">Viewers open the link in any browser and watch live. Mics join automatically so everyone can talk — press <kbd>M</kbd> to mute.</p>
-            </div>
+    <!-- ═══ Live: presenter ═══ -->
+    <div id="active-share" class="container live hidden">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="preview-frame">
+            <video id="preview-video" autoplay muted playsinline></video>
           </div>
-        </section>
-
-        <!-- Feature Grid Section -->
-        <section id="features" class="features-section">
-          <div class="section-header">
-            <div class="section-subtitle">Engineered for Speed</div>
-            <h2 class="section-title">Built for Frictionless Collaboration</h2>
+          <p class="preview-meta">
+            <span>Your preview</span>
+            <span id="quality" class="quality" title="Measured from what your browser is capturing now. Viewers on slow connections may get less."></span>
+          </p>
+        </div>
+        <div class="col-lg-4">
+          <label for="share-link" class="form-label">Send this link to your viewers</label>
+          <div class="input-group">
+            <input type="text" id="share-link" class="form-control" readonly>
+            <button id="copy-btn" type="button" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#copy"></use></svg>Copy</button>
           </div>
-
-          <div class="features-grid-cards">
-            <div class="feature-box feature-box-highlight">
-              <div class="feature-box-icon">🎙️</div>
-              <h4>Built-In Group Voice <span class="feature-new-badge">New</span></h4>
-              <p>Everyone in the session can speak — presenter and viewers alike. No separate call, no extra link. Mics auto-join and mute with a single key.</p>
-            </div>
-
-            <div class="feature-box">
-              <div class="feature-box-icon">🎧</div>
-              <h4>Crystal-Clear Audio</h4>
-              <p>Echo cancellation, noise suppression and auto gain are on by default, with a live level meter so you always know your mic is working.</p>
-            </div>
-
-            <div class="feature-box">
-              <div class="feature-box-icon">🚀</div>
-              <h4>Direct P2P Streaming</h4>
-              <p>Media flows directly between browsers with minimal relay overhead, guaranteeing high frame rates and sharp fidelity.</p>
-            </div>
-
-            <div class="feature-box">
-              <div class="feature-box-icon">💬</div>
-              <h4>Real-Time In-Memory Chat</h4>
-              <p>Participants can chat and ask questions without saving data to any database, keeping discussions ephemeral and secure.</p>
-            </div>
-
-            <div class="feature-box">
-              <div class="feature-box-icon">📥</div>
-              <h4>1-Click Transcript Export</h4>
-              <p>Download the entire session chat history as a formatted text file at any time with a single click.</p>
-            </div>
-
-            <div class="feature-box">
-              <div class="feature-box-icon">🛡️</div>
-              <h4>Global NAT Traversal</h4>
-              <p>Equipped with multi-region STUN redundancy to connect across different cities, ISPs, and mobile networks seamlessly.</p>
-            </div>
-          </div>
-        </section>
-
-      </div>
-
-
-      <!-- ═══════════════════════ ACTIVE SHARE STATE (STUDIO DECK) ═══════════════════════ -->
-      <div id="active-share" class="active-share-deck">
-        <div class="studio-glass-panel">
-
-          <!-- Studio Header -->
-          <div class="studio-header">
-            <div class="studio-live-indicator">
-              <span class="live-rec-dot"></span>
-              <span class="live-rec-text">LIVE BROADCAST</span>
-            </div>
-            
-            <div class="studio-stats">
-              <div class="stat-pill">
-                <span class="stat-icon">👁️</span>
-                <span class="stat-text"><strong id="viewer-count">0</strong> viewer(s) connected</span>
-              </div>
-              <div id="voice-status" class="stat-pill voice-pill" data-state="off">
-                <span class="stat-icon">🎙️</span>
-                <span class="stat-text">Voice off</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Video Monitor -->
-          <div class="monitor-wrapper">
-            <video id="preview-video" class="preview-video" autoplay muted playsinline></video>
-            <div class="monitor-top-tag">
-              <span>●</span> ON AIR PREVIEW
-            </div>
-            <div class="monitor-res-tag">1080p • 60fps</div>
-          </div>
-
-          <!-- Share Link Box -->
-          <div class="share-box-container">
-            <div class="share-box-label">
-              <span>🔗</span> Shareable Viewer Link
-            </div>
-            <div class="share-input-row">
-              <input type="text" id="share-link" class="share-url-input" readonly>
-              <button id="copy-btn" class="btn btn-primary btn-copy" title="Copy Link">
-                📋 Copy Link
-              </button>
-            </div>
-            <div class="share-quick-hint">
-              Send this link to anyone over Slack, Teams, or WhatsApp — they can watch and talk with you immediately. Press <kbd>M</kbd> to mute or unmute.
-            </div>
-          </div>
-
-          <!-- Broadcast Controls -->
-          <div class="broadcast-action-row">
-            <button id="stop-btn" class="btn btn-danger btn-stop">
-              <span>⏹</span> Stop Sharing
-            </button>
-          </div>
-
+          <dl class="live-status">
+            <div><dt>Watching</dt><dd id="viewer-count">0</dd></div>
+            <div><dt>Your mic</dt><dd id="voice-status">Off</dd></div>
+          </dl>
+          <p class="text-secondary small mb-0">Anyone with the link can watch and talk. Press <kbd>M</kbd> to mute or unmute.</p>
         </div>
       </div>
+    </div>
 
-    </main>
+  </main>
 
-    <!-- Global Footer -->
-    <footer class="app-footer">
-      <div class="footer-content">
-        <div class="footer-left">
-          <span>⚡ <strong>InstaScreen</strong> — Instant Screen Sharing</span>
-        </div>
-        <div class="footer-right">
-          <span>Peer-to-Peer WebRTC</span>
-          <span>•</span>
-          <span>Open Source</span>
-        </div>
-      </div>
-    </footer>
+  <footer class="site-footer">
+    <div class="container">
+      <span>Built by <a href="https://www.amitmahata.com/">Amit Mahata</a></span>
+      <a href="https://github.com/amitmahata/WebRtc">Source on GitHub</a>
+    </div>
+  </footer>
 
+  <!-- One bar for every live control, so nothing floats over anything else -->
+  <div id="call-bar" class="call-bar hidden" role="toolbar" aria-label="Session controls">
+    <button id="mic-toggle-btn" type="button" class="btn call-btn mic-btn hidden" title="Turn microphone on">
+      <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#mic-fill"></use></svg><span class="mic-label">Join voice</span>
+    </button>
+    <button id="chat-toggle-btn" type="button" class="btn call-btn" aria-controls="chat-drawer">
+      <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#chat-left-text"></use></svg><span>Chat</span>
+      <span id="chat-unread" class="badge unread hidden">0</span>
+    </button>
+    <button id="stop-btn" type="button" class="btn btn-danger call-btn">
+      <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#stop-fill"></use></svg><span>Stop<span class="wide-only"> sharing</span></span>
+    </button>
   </div>
 
-  <!-- Floating Mic Toggle Button (real-time voice) -->
-  <button id="mic-toggle-btn" class="mic-toggle-btn hidden" title="Turn microphone on">
-    <span class="mic-icon">🎙️</span>
-    <span class="mic-label">Join Voice</span>
-    <kbd class="mic-kbd">M</kbd>
-  </button>
-
-  <!-- Floating Chat Toggle Button -->
-  <button id="chat-toggle-btn" class="chat-toggle-btn hidden" title="Open Live Chat">
-    <span>💬 Live Chat</span>
-    <span id="chat-unread" class="chat-unread-badge hidden">0</span>
-  </button>
-
-  <!-- Chat Drawer Modal -->
-  <div id="chat-drawer" class="chat-drawer hidden">
-    <div class="chat-header">
-      <div class="chat-header-title">
-        <span>💬</span>
-        <span>Live Session Chat</span>
-      </div>
-      <div class="chat-header-actions">
-        <button id="download-transcript-btn" class="chat-action-btn" title="Download Chat Transcript">
-          <span>📥</span> Transcript
-        </button>
-        <button id="chat-close-btn" class="chat-close-btn" title="Close Chat">✕</button>
-      </div>
+  <aside id="chat-drawer" class="offcanvas offcanvas-end chat" tabindex="-1" aria-labelledby="chat-title" data-bs-backdrop="false" data-bs-scroll="true">
+    <div class="offcanvas-header">
+      <h2 id="chat-title" class="offcanvas-title">Chat</h2>
+      <button id="download-transcript-btn" type="button" class="btn btn-sm btn-outline-secondary">Save transcript</button>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close chat"></button>
     </div>
-
-    <div id="chat-messages" class="chat-messages">
-      <div class="chat-empty">
-        <div class="chat-empty-icon">💬</div>
-        <div>No messages yet</div>
-        <div style="font-size:0.75rem; color:var(--text-muted);">Say hello to your viewers!</div>
-      </div>
+    <div id="chat-messages" class="offcanvas-body chat-messages" role="log">
+      <p class="chat-empty">No messages yet. Links and notes you send show up here for everyone.</p>
     </div>
-
-    <form id="chat-form" class="chat-input-form">
-      <input type="text" id="chat-input" class="chat-input" placeholder="Type a message..." maxlength="500" autocomplete="off">
-      <button type="submit" class="chat-send-btn" title="Send message">➤</button>
+    <form id="chat-form" class="chat-form">
+      <input type="text" id="chat-input" class="form-control" placeholder="Write a message" aria-label="Message" maxlength="500" autocomplete="off">
+      <button type="submit" class="btn btn-primary" aria-label="Send"><svg class="icon" aria-hidden="true"><use href="/img/icons.svg#send-fill"></use></svg></button>
     </form>
-  </div>
+  </aside>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="toast">
-    <span class="toast-icon">✅</span>
-    <span id="toast-message">Link copied!</span>
-  </div>
+  <div id="toast" class="toast app-toast" role="status" aria-live="polite" aria-atomic="true"><div class="toast-body"></div></div>
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="/js/voice.js"></script>
-  <script src="/js/presenter.js"></script>
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/js/ui.js?v=2" defer></script>
+  <script src="/js/voice.js?v=2" defer></script>
+  <script src="/js/presenter.js?v=2" defer></script>
 </body>
 </html>
