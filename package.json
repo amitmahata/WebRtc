@@ -8,10 +8,16 @@
     "dev": "node server.js"
   },
   "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
+    "bootstrap": "^5.3.9",
     "express": "^4.21.0",
     "socket.io": "^4.7.5",
     "uuid": "^10.0.0"
   },
-  "keywords": ["webrtc", "screen-share", "real-time"],
+  "keywords": [
+    "webrtc",
+    "screen-share",
+    "real-time"
+  ],
   "license": "MIT"
 }

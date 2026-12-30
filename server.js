@@ -37,6 +37,11 @@ app.get('/api/ice-servers', (req, res) => {
   res.set('Cache-Control', 'no-store').json({ iceServers });
 });
 
+// Third-party UI assets, served from their npm packages
+const VENDOR_CACHE = { maxAge: '7d' };
+app.use('/vendor/bootstrap', express.static(path.resolve(__dirname, 'node_modules/bootstrap/dist'), VENDOR_CACHE));
+app.use('/vendor/font', express.static(path.resolve(__dirname, 'node_modules/@fontsource-variable/schibsted-grotesk'), VENDOR_CACHE));
+
 // Serve static assets
 app.use(express.static(PUBLIC_DIR));
 app.use('/css', express.static(path.resolve(PUBLIC_DIR, 'css')));
@@ -49,6 +54,8 @@ app.get('/', (req, res) => {
 
 // Route for viewer page — serves view.html for any /view/:roomId URL
 app.get('/view/:roomId', (req, res) => {
+  // Session links are private and short-lived: keep them out of search results
+  res.set('X-Robots-Tag', 'noindex, nofollow');
   res.sendFile(path.resolve(PUBLIC_DIR, 'view.html'));
 });
 

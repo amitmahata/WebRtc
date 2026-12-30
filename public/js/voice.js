@@ -254,10 +254,10 @@ window.createVoiceChat = function createVoiceChat({ socket, iceConfig, micButton
 
   // ── Mic button UI ────────────────────────────────────────────────────────
   const MIC_UI = {
-    off:     { icon: '🎙️', label: 'Join Voice',  title: 'Turn microphone on' },
-    on:      { icon: '🎙️', label: 'Mic On',      title: 'Mute microphone (M)' },
-    muted:   { icon: '🔇', label: 'Muted',       title: 'Unmute microphone (M)' },
-    blocked: { icon: '🚫', label: 'Mic Blocked', title: 'Microphone permission was denied — click to retry' }
+    off:     { icon: 'mic-fill',      label: 'Join voice',  title: 'Turn microphone on' },
+    on:      { icon: 'mic-fill',      label: 'Mic on',      title: 'Mute microphone (M)' },
+    muted:   { icon: 'mic-mute-fill', label: 'Muted',       title: 'Unmute microphone (M)' },
+    blocked: { icon: 'mic-mute-fill', label: 'Mic blocked', title: 'Microphone permission was denied. Click to retry' }
   };
 
   function renderMicButton() {
@@ -268,7 +268,7 @@ window.createVoiceChat = function createVoiceChat({ socket, iceConfig, micButton
     micButton.classList.toggle('mic-muted', micState === 'muted');
     micButton.classList.toggle('mic-blocked', micState === 'blocked');
     micButton.title = ui.title;
-    micButton.querySelector('.mic-icon').textContent = ui.icon;
+    window.InstaUI.setIcon(micButton, ui.icon);
     micButton.querySelector('.mic-label').textContent = ui.label;
   }
 
